@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#7c3aed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MiMusicaLibre</title>
@@ -32,11 +37,12 @@ audio{width:100%;height:35px;margin-top:5px}
 .tag{font-size:10px;background:#ec4899;padding:3px 8px;border-radius:20px}
 </style>
 </head>
-<body><script>
+<script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.register('./sw.js');
 }
 </script>
+<body>
 <header>
   <h1>MiMusicaLibre 🎶</h1>
   <p>Tu música, a tu manera.</p>
