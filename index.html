@@ -1,95 +1,74 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <link rel="manifest" href="./manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiMusicaLibre</title>
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#7c3aed">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MiMusicaLibre</title>
-  <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#7c3aed">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:'Segoe UI',sans-serif;background:#0f0f1a;color:white;padding:0 0 130px 0}
-header{padding:25px 20px 10px;background:linear-gradient(135deg,#7c3aed,#ec4899,#f97316);border-radius:0 0 30px 30px}
-header h1{margin:0;font-size:28px}
-header p{opacity:.85;margin:5px 0 15px}
-.search-box{display:flex;background:rgba(255,255,255,.2);border-radius:30px;padding:5px}
-.search-box input{flex:1;background:transparent;border:0;outline:0;color:white;padding:12px;font-size:16px}
-.search-box input::placeholder{color:#ddd}
-.search-box button{background:white;color:#7c3aed;border:0;padding:10px 18px;border-radius:25px;font-weight:bold}
-.tabs{display:flex;gap:10px;padding:15px 20px}
-.tabs button{flex:1;padding:12px;border-radius:20px;border:1px solid #333;background:#1c1c2e;color:white}
-.tabs button.activo{background:white;color:black}
-.card{margin:12px 20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:12px;display:flex;gap:12px;align-items:center}
-.card img{width:62px;height:62px;border-radius:16px}
-.card small{color:#aaa}
-.btns{display:flex;flex-direction:column;gap:6px}
-.btns button{border:0;border-radius:50%;width:38px;height:38px;font-size:16px}
-.play{background:#ec4899;color:white}
-.down{background:#1c1c2e;color:white;border:1px solid #444 !important}
-.like{background:transparent;color:white}
-#player{position:fixed;bottom:15px;left:15px;right:15px;background:rgba(255,255,255,.12);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.2);border-radius:25px;padding:12px}
-audio{width:100%;height:35px;margin-top:5px}
-.tag{font-size:10px;background:#ec4899;padding:3px 8px;border-radius:20px}
+*{box-sizing:border-box}body{margin:0;background:#0f0f1a;color:white;font-family:Arial,sans-serif;padding:12px}
+h1{color:#a78bfa;text-align:center;margin:8px 0;font-size:24px}
+.search{display:flex;gap:8px;position:sticky;top:0;background:#0f0f1a;padding:8px 0;z-index:10}
+input{flex:1;padding:14px;border-radius:12px;border:none;background:#1e1e2e;color:white;font-size:16px;outline:none}
+button{padding:14px 18px;border:none;border-radius:12px;background:#7c3aed;color:white;font-weight:bold;font-size:16px}
+.card{display:flex;gap:10px;background:#1e1e2e;border-radius:14px;padding:10px;margin:10px 0;cursor:pointer}
+.card img{width:110px;height:80px;object-fit:cover;border-radius:10px}
+.card b{font-size:14px;display:block;line-height:1.3}
+.card span{font-size:12px;color:#aaa}
+#player{position:sticky;top:70px;background:#000;border-radius:14px;overflow:hidden;margin:10px 0;display:none}
+#player iframe{width:100%;height:220px;border:none}
+#now{padding:10px;font-size:14px}
+#status{text-align:center;color:#aaa;padding:20px}
 </style>
 </head>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-}
-</script>
 <body>
-<header>
-  <h1>MiMusicaLibre 🎶</h1>
-  <p>Tu música, a tu manera.</p>
-  <div class="search-box">
-    <input id="buscador" placeholder="Busca una canción...">
-    <button onclick="buscar()">Buscar</button>
-  </div>
-</header>
-<div class="tabs">
-  <button id="btnTodo" class="activo" onclick="verTodo()">✨ Todo</button>
-  <button id="btnBib" onclick="verBiblioteca()">❤️ Biblioteca</button>
+<h1>🎵 MiMusicaLibre</h1>
+<div class="search">
+<input id="q" placeholder="Busca en YouTube: Bad Bunny, Karol G...">
+<button onclick="buscar()">Buscar</button>
 </div>
-<div id="resultados"></div>
-<div id="player">
-  <div id="ahora">👋 Elige una canción para empezar</div>
-  <audio id="audio" controls></audio>
-</div>
+<div id="player"><iframe id="yt" allow="autoplay; encrypted-media" allowfullscreen></iframe><div id="now"></div></div>
+<div id="status">Busca tu música favorita 👆</div>
+<div id="results"></div>
 <script>
-let biblioteca = JSON.parse(localStorage.getItem('bib') || '[]');
-let listaActual = [];
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
+let lista=[], actual=0;
 async function buscar(){
-  let q = document.getElementById('buscador').value || 'pop';
-  let res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=20`);
-  let data = await res.json();
-  listaActual = data.results;
-  mostrar(listaActual);
+  let query=document.getElementById('q').value.trim();
+  if(!query) return;
+  document.getElementById('status').textContent='Buscando en YouTube...';
+  document.getElementById('results').innerHTML='';
+  try{
+    let r=await fetch('https://pipedapi.kavin.rocks/search?q='+encodeURIComponent(query)+'&filter=music_songs');
+    let d=await r.json();
+    lista=d.items||d;
+    if(!lista || lista.length==0){document.getElementById('status').textContent='Sin resultados, prueba otra búsqueda';return;}
+    document.getElementById('status').textContent='Encontré '+lista.length+' canciones';
+    document.getElementById('results').innerHTML=lista.map((v,i)=>{
+      let titulo=(v.title||'Sin título').replace(/'/g,"");
+      let autor=v.uploaderName||'YouTube';
+      let thumb=(v.thumbnail||'');
+      return `<div class="card" onclick="play(${i})"><img src="${thumb}"><div><b>${titulo}</b><span>${autor} • ${Math.floor((v.duration||0)/60)}:${String((v.duration||0)%60).padStart(2,'0')}</span></div></div>`;
+    }).join('');
+  }catch(e){document.getElementById('status').textContent='Error de conexión, revisa tu internet y prueba de nuevo';}
 }
-function mostrar(lista){
-  if(!lista.length){ document.getElementById('resultados').innerHTML='<p style="text-align:center;color:#888">Nada por aquí todavía</p>'; return; }
-  let html='';
-  lista.forEach((c,i)=>{
-    html+=`<div class="card"><img src="${c.artworkUrl100}"><div style="flex:1"><b>${c.trackName}</b><br><small>${c.artistName}</small><br><span class="tag">MÚSICA LIBRE</span></div><div class="btns"><button class="play" onclick="reproducir(${i})">▶</button><button class="down" onclick="descargar(${i})">⬇</button><button class="like" onclick="guardar(${i})">❤️</button></div></div>`;
-  });
-  document.getElementById('resultados').innerHTML=html;
+function play(i){
+  actual=i; let v=lista[i];
+  let id=v.url?v.url.split('v=')[1]?.split('&')[0]:v.id;
+  if(!id) id=v.id;
+  document.getElementById('player').style.display='block';
+  document.getElementById('yt').src='https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0';
+  document.getElementById('now').innerHTML='<b>▶ '+v.title+'</b><br>'+ (v.uploaderName||'') +' <button onclick="siguiente()" style="padding:6px 10px;margin-left:8px">Siguiente ⏭</button>';
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-function reproducir(i){
-  let c = listaActual[i];
-  document.getElementById('ahora').innerHTML = `🎵 <b>${c.trackName}</b> - ${c.artistName}`;
-  let a = document.getElementById('audio'); a.src = c.previewUrl; a.play();
+function siguiente(){
+  if(lista.length==0) return;
+  actual=(actual+1)%lista.length;
+  play(actual);
 }
-function guardar(i){
-  let c = listaActual[i];
-  if(!biblioteca.find(x=>x.trackId===c.trackId)){ biblioteca.push(c); localStorage.setItem('bib', JSON.stringify(biblioteca)); alert('Guardado en Biblioteca ❤️'); }
-  else alert('Ya está en tu biblioteca');
-}
-function verBiblioteca(){ listaActual = biblioteca; mostrar(biblioteca); }
-function verTodo(){ buscar(); }
-async function descargar(i){
-  let c = listaActual[i];
-  try{ let res = await fetch(c.previewUrl); let blob = await res.blob(); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = c.artistName + ' - ' + c.trackName + '.mp3'; a.click(); guardar(i); alert('Descargado
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter') buscar();});
+</script>
+</body>
+</html>
