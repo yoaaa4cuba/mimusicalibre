@@ -1,14 +1,20 @@
 {
   "name": "MiMusicaLibre",
   "short_name": "MiMusicaLibre",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0f0f1a",
   "theme_color": "#7c3aed",
   "description": "Tu musica libre sin anuncios",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/727/727239.png",
+      "src": "https://yoaaa4cuba.github.io/mimusicalibre/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://yoaaa4cuba.github.io/mimusicalibre/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
