@@ -8,67 +8,33 @@
 <meta name="theme-color" content="#7c3aed">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0f0f1a;color:white;font-family:Arial,sans-serif;padding:12px}
-h1{color:#a78bfa;text-align:center;margin:8px 0;font-size:24px}
-.search{display:flex;gap:8px;position:sticky;top:0;background:#0f0f1a;padding:8px 0;z-index:10}
-input{flex:1;padding:14px;border-radius:12px;border:none;background:#1e1e2e;color:white;font-size:16px;outline:none}
-button{padding:14px 18px;border:none;border-radius:12px;background:#7c3aed;color:white;font-weight:bold;font-size:16px}
-.card{display:flex;gap:10px;background:#1e1e2e;border-radius:14px;padding:10px;margin:10px 0;cursor:pointer}
-.card img{width:110px;height:80px;object-fit:cover;border-radius:10px}
-.card b{font-size:14px;display:block;line-height:1.3}
-.card span{font-size:12px;color:#aaa}
-#player{position:sticky;top:70px;background:#000;border-radius:14px;overflow:hidden;margin:10px 0;display:none}
-#player iframe{width:100%;height:220px;border:none}
-#now{padding:10px;font-size:14px}
-#status{text-align:center;color:#aaa;padding:20px}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#1a0b2e 0%,#0f0f1a 40%,#000 100%);color:white;font-family:Arial,sans-serif;padding:14px;padding-bottom:120px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900} .logo span{color:#e879f9}
+.search{display:flex;gap:8px;margin:14px 0;background:#221a35;padding:6px;border-radius:30px;border:1px solid #7c3aed}
+.search input{flex:1;background:transparent;border:none;color:white;padding:12px;font-size:16px;outline:none}
+.search button{background:linear-gradient(90deg,#7c3aed,#e879f9);border:none;color:white;padding:12px 20px;border-radius:25px;font-weight:bold}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chips button{white-space:nowrap;background:#2a2040;border:1px solid #444;color:white;padding:9px 16px;border-radius:20px}
+.chips button.act{background:#e879f9;color:black;font-weight:bold}
+.hero{background:linear-gradient(135deg,#7c3aed,#e879f9,#f43f5e);border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center;margin:14px 0;box-shadow:0 10px 30px rgba(232,121,249,.4)}
+.hero img{width:110px;height:110px;border-radius:16px;object-fit:cover;background:#000}
+.hero h2{margin:0;font-size:20px;line-height:1.2} .hero p{margin:6px 0;color:#ffe4ff;font-size:13px}
+.hero button{background:white;color:black;border:none;padding:10px 18px;border-radius:20px;font-weight:900;margin-top:6px}
+#lista{margin-top:10px}
+.card{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border-radius:16px;padding:10px;margin:8px 0}
+.card img{width:58px;height:58px;border-radius:12px;object-fit:cover}
+.card b{font-size:15px} .card span{font-size:12px;color:#c4b5fd}
+#player{position:fixed;left:10px;right:10px;bottom:10px;background:linear-gradient(90deg,#2e1065,#701a75);border-radius:20px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none}
+#player iframe{width:100%;height:56px;border:none;border-radius:12px;background:#000}
+.player-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.player-row button{background:white;color:black;border:none;width:42px;height:42px;border-radius:50%;font-size:18px}
+.bar{height:4px;background:rgba(255,255,255,.3);border-radius:10px;margin-top:10px;overflow:hidden} .bar div{height:100%;width:35%;background:#e879f9;border-radius:10px}
 </style>
 </head>
 <body>
-<h1>🎵 MiMusicaLibre</h1>
-<div class="search">
-<input id="q" placeholder="Busca en YouTube: Bad Bunny, Karol G...">
-<button onclick="buscar()">Buscar</button>
-</div>
-<div id="player"><iframe id="yt" allow="autoplay; encrypted-media" allowfullscreen></iframe><div id="now"></div></div>
-<div id="status">Busca tu música favorita 👆</div>
-<div id="results"></div>
-<script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
-let lista=[], actual=0;
-async function buscar(){
-  let query=document.getElementById('q').value.trim();
-  if(!query) return;
-  document.getElementById('status').textContent='Buscando en YouTube...';
-  document.getElementById('results').innerHTML='';
-  try{
-    let r=await fetch('https://pipedapi.kavin.rocks/search?q='+encodeURIComponent(query)+'&filter=music_songs');
-    let d=await r.json();
-    lista=d.items||d;
-    if(!lista || lista.length==0){document.getElementById('status').textContent='Sin resultados, prueba otra búsqueda';return;}
-    document.getElementById('status').textContent='Encontré '+lista.length+' canciones';
-    document.getElementById('results').innerHTML=lista.map((v,i)=>{
-      let titulo=(v.title||'Sin título').replace(/'/g,"");
-      let autor=v.uploaderName||'YouTube';
-      let thumb=(v.thumbnail||'');
-      return `<div class="card" onclick="play(${i})"><img src="${thumb}"><div><b>${titulo}</b><span>${autor} • ${Math.floor((v.duration||0)/60)}:${String((v.duration||0)%60).padStart(2,'0')}</span></div></div>`;
-    }).join('');
-  }catch(e){document.getElementById('status').textContent='Error de conexión, revisa tu internet y prueba de nuevo';}
-}
-function play(i){
-  actual=i; let v=lista[i];
-  let id=v.url?v.url.split('v=')[1]?.split('&')[0]:v.id;
-  if(!id) id=v.id;
-  document.getElementById('player').style.display='block';
-  document.getElementById('yt').src='https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0';
-  document.getElementById('now').innerHTML='<b>▶ '+v.title+'</b><br>'+ (v.uploaderName||'') +' <button onclick="siguiente()" style="padding:6px 10px;margin-left:8px">Siguiente ⏭</button>';
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-function siguiente(){
-  if(lista.length==0) return;
-  actual=(actual+1)%lista.length;
-  play(actual);
-}
-document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter') buscar();});
-</script>
-</body>
-</html>
+<div class="top"><div class="logo">🎵 Mi<span>Musica</span>Libre</div><div>🔥</div></div>
+<div class="search"><input id="q" placeholder="Busca: Bad Bunny, Karol G..."><button onclick="buscar()">Buscar</button></div>
+<div class="chips">
+<button class="act" onclick="rapido(this,'Bad Bunny')">Bad Bunny</button>
+<button onclick="rap
