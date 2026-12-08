@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiMusicaLibre</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',sans-serif;background:#0f0f1a;color:white;padding:0 0 130px 0}
+header{padding:25px 20px 10px;background:linear-gradient(135deg,#7c3aed,#ec4899,#f97316);border-radius:0 0 30px 30px}
+header h1{margin:0;font-size:28px}
+header p{opacity:.85;margin:5px 0 15px}
+.search-box{display:flex;background:rgba(255,255,255,.2);border-radius:30px;padding:5px}
+.search-box input{flex:1;background:transparent;border:0;outline:0;color:white;padding:12px;font-size:16px}
+.search-box input::placeholder{color:#ddd}
+.search-box button{background:white;color:#7c3aed;border:0;padding:10px 18px;border-radius:25px;font-weight:bold}
+.tabs{display:flex;gap:10px;padding:15px 20px}
+.tabs button{flex:1;padding:12px;border-radius:20px;border:1px solid #333;background:#1c1c2e;color:white}
+.tabs button.activo{background:white;color:black}
+.card{margin:12px 20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:12px;display:flex;gap:12px;align-items:center}
+.card img{width:62px;height:62px;border-radius:16px}
+.card small{color:#aaa}
+.btns{display:flex;flex-direction:column;gap:6px}
+.btns button{border:0;border-radius:50%;width:38px;height:38px;font-size:16px}
+.play{background:#ec4899;color:white}
+.down{background:#1c1c2e;color:white;border:1px solid #444 !important}
+.like{background:transparent;color:white}
+#player{position:fixed;bottom:15px;left:15px;right:15px;background:rgba(255,255,255,.12);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.2);border-radius:25px;padding:12px}
+audio{width:100%;height:35px;margin-top:5px}
+.tag{font-size:10px;background:#ec4899;padding:3px 8px;border-radius:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>MiMusicaLibre 🎶</h1>
+  <p>Tu música, a tu manera.</p>
+  <div class="search-box">
+    <input id="buscador" placeholder="Busca una canción...">
+    <button onclick="buscar()">Buscar</button>
+  </div>
+</header>
+<div class="tabs">
+  <button id="btnTodo" class="activo" onclick="verTodo()">✨ Todo</button>
+  <button id="btnBib" onclick="verBiblioteca()">❤️ Biblioteca</button>
+</div>
+<div id="resultados"></div>
+<div id="player">
+  <div id="ahora">👋 Elige una canción para empezar</div>
+  <audio id="audio" controls></audio>
+</div>
+<script>
+let biblioteca = JSON.parse(localStorage.getItem('bib') || '[]');
+let listaActual = [];
+async function buscar(){
+  let q = document.getElementById('buscador').value || 'pop';
+  let res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=20`);
+  let data = await res.json();
+  listaActual = data.results;
+  mostrar(listaActual);
+}
+function mostrar(lista){
+  if(!lista.length){ document.getElementById('resultados').innerHTML='<p style="text-align:center;color:#888">Nada por aquí todavía</p>'; return; }
+  let html='';
+  lista.forEach((c,i)=>{
+    html+=`<div class="card"><img src="${c.artworkUrl100}"><div style="flex:1"><b>${c.trackName}</b><br><small>${c.artistName}</small><br><span class="tag">MÚSICA LIBRE</span></div><div class="btns"><button class="play" onclick="reproducir(${i})">▶</button><button class="down" onclick="descargar(${i})">⬇</button><button class="like" onclick="guardar(${i})">❤️</button></div></div>`;
+  });
+  document.getElementById('resultados').innerHTML=html;
+}
+function reproducir(i){
+  let c = listaActual[i];
+  document.getElementById('ahora').innerHTML = `🎵 <b>${c.trackName}</b> - ${c.artistName}`;
+  let a = document.getElementById('audio'); a.src = c.previewUrl; a.play();
+}
+function guardar(i){
+  let c = listaActual[i];
+  if(!biblioteca.find(x=>x.trackId===c.trackId)){ biblioteca.push(c); localStorage.setItem('bib', JSON.stringify(biblioteca)); alert('Guardado en Biblioteca ❤️'); }
+  else alert('Ya está en tu biblioteca');
+}
+function verBiblioteca(){ listaActual = biblioteca; mostrar(biblioteca); }
+function verTodo(){ buscar(); }
+async function descargar(i){
+  let c = listaActual[i];
+  try{ let res = await fetch(c.previewUrl); let blob = await res.blob(); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = c.artistName + ' - ' + c.trackName + '.mp3'; a.click(); guardar(i); alert('Descargado
