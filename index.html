@@ -6,35 +6,63 @@
 <title>MiMusicaLibre</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#7c3aed">
-<meta name="mobile-web-app-capable" content="yes">
 <style>
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#1a0b2e 0%,#0f0f1a 40%,#000 100%);color:white;font-family:Arial,sans-serif;padding:14px;padding-bottom:120px;min-height:100vh}
-.top{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:22px;font-weight:900} .logo span{color:#e879f9}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#1a0b2e,#0f0f1a);color:white;font-family:Arial;padding:14px;padding-bottom:130px}
+.logo{font-size:22px;font-weight:900}.logo span{color:#e879f9}
 .search{display:flex;gap:8px;margin:14px 0;background:#221a35;padding:6px;border-radius:30px;border:1px solid #7c3aed}
 .search input{flex:1;background:transparent;border:none;color:white;padding:12px;font-size:16px;outline:none}
 .search button{background:linear-gradient(90deg,#7c3aed,#e879f9);border:none;color:white;padding:12px 20px;border-radius:25px;font-weight:bold}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.chips button{white-space:nowrap;background:#2a2040;border:1px solid #444;color:white;padding:9px 16px;border-radius:20px}
-.chips button.act{background:#e879f9;color:black;font-weight:bold}
-.hero{background:linear-gradient(135deg,#7c3aed,#e879f9,#f43f5e);border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center;margin:14px 0;box-shadow:0 10px 30px rgba(232,121,249,.4)}
-.hero img{width:110px;height:110px;border-radius:16px;object-fit:cover;background:#000}
-.hero h2{margin:0;font-size:20px;line-height:1.2} .hero p{margin:6px 0;color:#ffe4ff;font-size:13px}
-.hero button{background:white;color:black;border:none;padding:10px 18px;border-radius:20px;font-weight:900;margin-top:6px}
-#lista{margin-top:10px}
-.card{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border-radius:16px;padding:10px;margin:8px 0}
-.card img{width:58px;height:58px;border-radius:12px;object-fit:cover}
-.card b{font-size:15px} .card span{font-size:12px;color:#c4b5fd}
-#player{position:fixed;left:10px;right:10px;bottom:10px;background:linear-gradient(90deg,#2e1065,#701a75);border-radius:20px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none}
-#player iframe{width:100%;height:56px;border:none;border-radius:12px;background:#000}
-.player-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-.player-row button{background:white;color:black;border:none;width:42px;height:42px;border-radius:50%;font-size:18px}
-.bar{height:4px;background:rgba(255,255,255,.3);border-radius:10px;margin-top:10px;overflow:hidden} .bar div{height:100%;width:35%;background:#e879f9;border-radius:10px}
+.chips{display:flex;gap:8px;overflow-x:auto}.chips button{white-space:nowrap;background:#2a2040;color:white;padding:9px 16px;border-radius:20px;border:1px solid #444}
+.hero{background:linear-gradient(135deg,#7c3aed,#e879f9,#f43f5e);border-radius:22px;padding:16px;display:flex;gap:12px;align-items:center;margin:14px 0}
+.hero img{width:100px;height:100px;border-radius:14px}.hero h2{margin:0;font-size:19px}
+.card{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);border-radius:16px;padding:10px;margin:8px 0}
+.card img{width:58px;height:58px;border-radius:12px}
+#player{position:fixed;left:10px;right:10px;bottom:10px;background:#2e1065;border-radius:20px;padding:12px;display:none}
+#player audio{width:100%}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">🎵 Mi<span>Musica</span>Libre</div><div>🔥</div></div>
-<div class="search"><input id="q" placeholder="Busca: Bad Bunny, Karol G..."><button onclick="buscar()">Buscar</button></div>
+<div class="logo">🎵 Mi<span>Musica</span>Libre</div>
+<div class="search"><input id="q" placeholder="Busca: Bad Bunny..."><button onclick="buscar()">Buscar</button></div>
 <div class="chips">
-<button class="act" onclick="rapido(this,'Bad Bunny')">Bad Bunny</button>
-<button onclick="rap
+<button onclick="rapido('Bad Bunny')">Bad Bunny</button>
+<button onclick="rapido('Karol G')">Karol G</button>
+<button onclick="rapido('Feid')">Feid</button>
+<button onclick="rapido('Farruko')">Farruko</button>
+<button onclick="rapido('Reparto')">Reparto 🇨🇺</button>
+</div>
+<div class="hero"><img id="cover" src="https://e-cdns-images.dzcdn.net/images/cover/abc/def/500x500-000000-80-0-0.jpg"><div><h2 id="titulo">Busca tu música 🔥</h2><p id="artista" style="font-size:13px;color:#ffe4ff">Toca Buscar y suena en MP3</p></div></div>
+<div id="status" style="text-align:center;color:#c4b5fd">Busca algo arriba 👆</div>
+<div id="lista"></div>
+<div id="player"><b id="nowTitle">Sonando...</b><br><span id="nowArt" style="font-size:12px;color:#e9d5ff"></span><br><audio id="audio" controls autoplay></audio></div>
+<script>
+let lista=[];
+async function buscar(){
+  let q=document.getElementById('q').value.trim()||'Bad Bunny';
+  document.getElementById('status').textContent='Buscando '+q+'...';
+  try{
+    let r=await fetch('https://api.deezer.com/search?q='+encodeURIComponent(q));
+    let d=await r.json();
+    lista=d.data||[];
+    if(!lista.length){document.getElementById('status').textContent='Sin resultados';return;}
+    document.getElementById('status').textContent='Encontré '+lista.length+' canciones - toca una pa sonar';
+    document.getElementById('lista').innerHTML=lista.map((s,i)=>`<div class="card" onclick="play(${i})"><img src="${s.album.cover_medium}"><div style="flex:1"><b>${s.title}</b><br><span style="font-size:12px;color:#c4b5fd">${s.artist.name} • ${s.album.title}</span></div><div style="font-size:22px">▶</div></div>`).join('');
+  }catch(e){document.getElementById('status').textContent='Error de internet, revisa WiFi y prueba otra vez';}
+}
+function play(i){
+  let s=lista[i];
+  document.getElementById('titulo').textContent=s.title;
+  document.getElementById('artista').textContent=s.artist.name;
+  document.getElementById('cover').src=s.album.cover_big||s.album.cover_medium;
+  document.getElementById('nowTitle').textContent=s.title;
+  document.getElementById('nowArt').textContent=s.artist.name+' • Preview 30 seg en MP3';
+  document.getElementById('player').style.display='block';
+  let a=document.getElementById('audio'); a.src=s.preview; a.play();
+  a.onended=()=>{if(i+1<lista.length) play(i+1);}
+}
+function rapido(t){document.getElementById('q').value=t;buscar();}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter') buscar();});
+buscar();
+</script>
+</body>
+</html>
