@@ -41,7 +41,7 @@ async function buscar(){
   let q=document.getElementById('q').value.trim()||'Bad Bunny';
   document.getElementById('status').textContent='Buscando '+q+'...';
   try{
-    let r=await fetch('https://api.deezer.com/search?q='+encodeURIComponent(q));
+    let r=await fetch(https://corsproxy.io/?url=https://api.deezer.com/search?q='+encodeURIComponent(q));
     let d=await r.json();
     lista=d.data||[];
     if(!lista.length){document.getElementById('status').textContent='Sin resultados';return;}
