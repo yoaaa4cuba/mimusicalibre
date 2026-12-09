@@ -46,25 +46,48 @@ document.getElementById('installBtn').addEventListener('click',async()=>{if(defe
 let lista=[];
 async function buscar(){
   let q=document.getElementById('q').value.trim()||'Bad Bunny';
-  document.getElementById('status').textContent='Buscando '+q+'...';
-  try{
-    let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://api.deezer.com/search?q='+q));
-    let d=await r.json();
-    lista=d.data||[];
-    if(!lista.length){document.getElementById('status').textContent='Sin resultados, prueba otro nombre';return;}
-    document.getElementById('status').textContent='Encontré '+lista.length+' canciones - toca una pa sonar';
-    document.getElementById('lista').innerHTML=lista.map((s,i)=>`<div class="card" onclick="play(${i})"><img src="${s.album.cover_medium}"><div style="flex:1"><b>${s.title}</b><br><span style="font-size:12px;color:#c4b5fd">${s.artist.name} • ${s.album.title}</span></div><div style="font-size:22px">▶</div></div>`).join('');
-  }catch(e){document.getElementById('status').textContent='Error de internet, revisa WiFi y prueba otra vez';}
+  document.getElementById('status').textContent='Buscando '+q+'... probando puente 1...';
+  let deezerUrl='https://api.deezer.com/search?q='+encodeURIComponent(q);
+  let intentos=[
+    'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(deezerUrl),
+    'https://api.allorigins.win/raw?url='+encodeURIComponent(deezerUrl),
+    'https://api.cors.lol/?url='+encodeURIComponent(deezerUrl),
+    'https://corsproxy.org/?'+encodeURIComponent(deezerUrl)
+  ];
+  for(let i=0;i<intentos.length;i++){
+    try{
+      document.getElementById('status').textContent='Buscando '+q+'... puente '+(i+1)+' de 4...';
+      let r=await fetch(intentos[i]);
+      let d=await r.json();
+      let datos=d.data||d.results||[];
+      if(datos.length){
+        lista=datos;
+        document.getElementById('status').textContent='Encontré '+lista.length+' canciones con puente '+(i+1)+' - toca una pa sonar';
+        document.getElementById('lista').innerHTML=lista.map((s,idx)=>{
+          let titulo=s.title||s.trackName;
+          let artista=(s.artist&&s.artist.name)||s.artistName;
+          let foto=(s.album&&s.album.cover_medium)||s.artworkUrl100;
+          let album=(s.album&&s.album.title)||s.collectionName||'';
+          return `<div class="card" onclick="play(${idx})"><img src="${foto}"><div style="flex:1"><b>${titulo}</b><br><span style="font-size:12px;color:#c4b5fd">${artista} • ${album}</span></div><div style="font-size:22px">▶</div></div>`;
+        }).join('');
+        return;
+      }
+    }catch(e){ console.log('Puente '+(i+1)+' falló, probando otro'); }
+  }
+  document.getElementById('status').textContent='Los 4 puentes están bloqueados, prueba con WiFi o VPN y dale otra vez a Buscar';
 }
 function play(i){
   let s=lista[i];
-  document.getElementById('titulo').textContent=s.title;
-  document.getElementById('artista').textContent=s.artist.name;
-  document.getElementById('cover').src=s.album.cover_big||s.album.cover_medium;
-  document.getElementById('nowTitle').textContent=s.title;
-  document.getElementById('nowArt').textContent=s.artist.name+' • Preview 30 seg en MP3';
+  let titulo=s.title||s.trackName;
+  let artista=(s.artist&&s.artist.name)||s.artistName;
+  let foto=(s.album&&s.album.cover_big)||s.artworkUrl100||'';
+  document.getElementById('titulo').textContent=titulo;
+  document.getElementById('artista').textContent=artista;
+  document.getElementById('cover').src=foto;
+  document.getElementById('nowTitle').textContent=titulo;
+  document.getElementById('nowArt').textContent=artista+' • Preview 30 seg en MP3';
   document.getElementById('player').style.display='block';
-  let a=document.getElementById('audio'); a.src=s.preview; a.play();
+  let a=document.getElementById('audio'); a.src=s.preview||s.previewUrl; a.play();
   a.onended=()=>{if(i+1<lista.length) play(i+1);}
 }
 function rapido(t){document.getElementById('q').value=t;buscar();}
