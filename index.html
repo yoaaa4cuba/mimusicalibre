@@ -31,38 +31,4 @@
 <button onclick="rapido('Farruko')">Farruko</button>
 <button onclick="rapido('Reparto')">Reparto 🇨🇺</button>
 </div>
-<div class="hero"><img id="cover" src="https://e-cdns-images.dzcdn.net/images/cover/abc/def/500x500-000000-80-0-0.jpg"><div><h2 id="titulo">Busca tu música 🔥</h2><p id="artista" style="font-size:13px;color:#ffe4ff">Toca Buscar y suena en MP3</p></div></div>
-<div id="status" style="text-align:center;color:#c4b5fd">Busca algo arriba 👆</div>
-<div id="lista"></div>
-<div id="player"><b id="nowTitle">Sonando...</b><br><span id="nowArt" style="font-size:12px;color:#e9d5ff"></span><br><audio id="audio" controls autoplay></audio></div>
-<script>
-let lista=[];
-async function buscar(){
-  let q=document.getElementById('q').value.trim()||'Bad Bunny';
-  document.getElementById('status').textContent='Buscando '+q+'...';
-  try{
-    let r=await fetch(https://corsproxy.io/?url=https://api.deezer.com/search?q='+encodeURIComponent(q));
-    let d=await r.json();
-    lista=d.data||[];
-    if(!lista.length){document.getElementById('status').textContent='Sin resultados';return;}
-    document.getElementById('status').textContent='Encontré '+lista.length+' canciones - toca una pa sonar';
-    document.getElementById('lista').innerHTML=lista.map((s,i)=>`<div class="card" onclick="play(${i})"><img src="${s.album.cover_medium}"><div style="flex:1"><b>${s.title}</b><br><span style="font-size:12px;color:#c4b5fd">${s.artist.name} • ${s.album.title}</span></div><div style="font-size:22px">▶</div></div>`).join('');
-  }catch(e){document.getElementById('status').textContent='Error de internet, revisa WiFi y prueba otra vez';}
-}
-function play(i){
-  let s=lista[i];
-  document.getElementById('titulo').textContent=s.title;
-  document.getElementById('artista').textContent=s.artist.name;
-  document.getElementById('cover').src=s.album.cover_big||s.album.cover_medium;
-  document.getElementById('nowTitle').textContent=s.title;
-  document.getElementById('nowArt').textContent=s.artist.name+' • Preview 30 seg en MP3';
-  document.getElementById('player').style.display='block';
-  let a=document.getElementById('audio'); a.src=s.preview; a.play();
-  a.onended=()=>{if(i+1<lista.length) play(i+1);}
-}
-function rapido(t){document.getElementById('q').value=t;buscar();}
-document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter') buscar();});
-buscar();
-</script>
-</body>
-</html>
+<div class="hero"><img id="cover" src="https://e-cdns-images.dzcdn.net/images/cover/abc/def/500x500-000000-80-0-0.jpg"><div><h2 id="titulo
